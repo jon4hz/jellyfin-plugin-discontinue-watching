@@ -163,6 +163,18 @@
     }
   }
 
+  // The home screen sections (Continue Watching, Next Up, ...) are rendered inside this container.
+  // Cards anywhere else (libraries, playlists, search, ...) must be left alone: those views are
+  // rendered by React, and removing a node React owns crashes the page with a NotFoundError.
+  const HOME_SECTIONS_SELECTOR = '.homeSectionsContainer';
+
+  /**
+   * Check whether a card belongs to a home screen section
+   */
+  function isHomeSectionCard(card) {
+    return !!card.closest(HOME_SECTIONS_SELECTOR);
+  }
+
   /**
    * Filter out items from continue watching section
    */
@@ -171,7 +183,7 @@
       return;
     }
 
-    const cards = document.querySelectorAll('.card[data-positionticks]');
+    const cards = document.querySelectorAll(`${HOME_SECTIONS_SELECTOR} .card[data-positionticks]`);
 
     cards.forEach(card => {
       const itemId = card.getAttribute('data-id');
@@ -194,6 +206,11 @@
     const card = overlayContainer.closest('.card');
     if (!card) {
       console.warn('[DiscontinueWatching] Could not find card parent for overlay container');
+      return;
+    }
+
+    // Only add button to cards on the home screen, not in libraries, playlists, etc.
+    if (!isHomeSectionCard(card)) {
       return;
     }
 
